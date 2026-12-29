@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07447c">
+<meta name="description" content="Ma Poste — registre de colis hors ligne : départs et réceptions, reçus et QR codes.">
+<title>Ma Poste — registre de colis</title>
+<style>
+:root{--primary:#0a5da8;--primary-dark:#07447c;--primary-soft:#e6f0fb;--accent:#f2b233;--accent-soft:#fff3d1;--bg:#f2f6fa;--card:#ffffff;--text:#11263b;--muted:#65788c;--line:#d9e4ef;--danger:#c53a32;--danger-soft:#fdecea;--success:#16865a;--success-soft:#e4f5ec;--shadow:0 10px 28px rgba(10,50,90,.10);--shadow-sm:0 4px 12px rgba(10,50,90,.08)}
+html[data-theme="dark"]{--bg:#08111c;--card:#101c2b;--text:#edf4fb;--muted:#94a8bc;--line:#22364b;--primary-soft:#15304c;--accent-soft:#3a3018;--danger-soft:#3b1c1a;--success-soft:#17382a;--shadow:0 10px 28px rgba(0,0,0,.4);--shadow-sm:0 4px 12px rgba(0,0,0,.28)}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;font-size:15px;line-height:1.42}
+button,input,select,textarea{font:inherit} button{cursor:pointer} h1,h2,h3,h4,p{margin:0} a{color:inherit}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand-logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,var(--primary),var(--primary-dark));color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;overflow:hidden;flex:none;box-shadow:var(--shadow-sm)}.brand-logo img,.brand-logo svg{width:100%;height:100%;object-fit:cover;display:block}.brand h1{font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw}.brand p{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--text);width:42px;height:42px;border-radius:14px;font-size:19px;display:grid;place-items:center;box-shadow:var(--shadow-sm);flex:none}
+main{max-width:980px;margin:0 auto;padding:14px 14px calc(98px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(620px,calc(100% - 20px));z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:21px;box-shadow:0 14px 40px rgba(8,31,58,.22)}
+.nav button{border:0;background:transparent;color:var(--muted);padding:6px 2px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:650;min-height:50px}.nav button .ni{font-size:18px;line-height:1}.nav button.active{background:var(--primary);color:#fff}
+.hero{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.hero:after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.hero .eyebrow{font-size:12px;opacity:.82;text-transform:uppercase;letter-spacing:.06em}.hero h2{font-size:25px;margin-top:4px;line-height:1.15}.hero .slogan{font-size:13px;opacity:.88;margin-top:4px}.hero-total{background:rgba(0,0,0,.16);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;width:fit-content;min-width:200px}.hero-total span{font-size:12px;opacity:.85}.hero-total strong{font-size:27px;letter-spacing:-.02em}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 9px}.section-title h3{font-size:16px}.linkbtn{border:0;background:transparent;color:var(--primary);font-weight:700;font-size:12px;padding:5px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow-sm);min-width:0}.stat .st{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px}.stat strong{font-size:21px;line-height:1.15;overflow-wrap:anywhere}.stat small{display:block;margin-top:4px;font-size:11px;color:var(--muted)}.stat.primary{background:var(--primary-soft);border-color:transparent}.stat.warn{background:var(--accent-soft);border-color:transparent}.stat.danger{background:var(--danger-soft);border-color:transparent}.stat.good{background:var(--success-soft);border-color:transparent}
+.alert{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:15px;padding:12px 13px;margin-top:10px;box-shadow:var(--shadow-sm)}.alert b{display:block;font-size:13px}.alert span{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:14px;padding:12px 14px;font-weight:750;background:var(--primary);color:#fff;box-shadow:var(--shadow-sm);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px}.btn.alt{background:var(--accent);color:#2b2100}.btn.amber{background:#c47a08;color:#fff}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:none}.btn.soft{background:var(--primary-soft);color:var(--primary);box-shadow:none}.btn.ghost{background:transparent;color:var(--primary);box-shadow:none;border:1px solid var(--line)}.btn.danger{background:var(--danger)}.btn.small{padding:8px 11px;min-height:36px;font-size:12px;border-radius:11px}.btn.block{width:100%}.btn:disabled{opacity:.5}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.actions .btn{width:100%}.actions .full{grid-column:1/-1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow-sm)}.card + .card{margin-top:10px}
+.list-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}.list-item:last-child{border-bottom:0;padding-bottom:0}.list-item:first-child{padding-top:0}.avatar{width:40px;height:40px;border-radius:13px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:17px;flex:none}.avatar.rec{background:var(--accent-soft);color:#8a5a00}.li-body{flex:1;min-width:0}.li-body b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li-body span{font-size:11px;color:var(--muted)}.li-right{text-align:right;font-weight:750;font-size:12px;flex:none}.empty{text-align:center;padding:24px 14px;color:var(--muted);font-size:13px}.empty .big{font-size:32px;display:block;margin-bottom:7px}
+.field{display:flex;flex-direction:column;gap:5px;margin-top:10px}.field label{font-size:12px;font-weight:650;color:var(--muted)}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:13px;padding:11px 12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}.field textarea{min-height:64px;resize:vertical}.field .req{color:var(--danger)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 .field{margin-top:0}.muted{color:var(--muted);font-size:12px}.hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
+.pill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:10px;font-weight:750;white-space:nowrap}.pill.warn{background:var(--accent-soft);color:#8a5a00}.pill.danger{background:var(--danger-soft);color:var(--danger)}.pill.good{background:var(--success-soft);color:var(--success)}
+.scrollx{display:flex;gap:8px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:none}.scrollx::-webkit-scrollbar{display:none}.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 13px;border-radius:999px;white-space:nowrap;font-size:12px;font-weight:650}.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.searchbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:0 12px;margin:10px 0 8px}.searchbar span{opacity:.6}.searchbar input{border:0;outline:0;background:transparent;color:var(--text);padding:12px 2px;width:100%}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(5,20,38,.55);display:none;align-items:flex-end;justify-content:center;padding:0}.modal.open{display:flex}.modal-box{background:var(--card);color:var(--text);width:min(640px,100%);max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 50px rgba(0,0,0,.25)}@media(min-width:640px){.modal{align-items:center;padding:20px}.modal-box{border-radius:24px;max-height:88vh}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.modal-head h3{font-size:18px}.xbtn{border:1px solid var(--line);background:var(--bg);color:var(--text);width:34px;height:34px;border-radius:11px;font-size:15px;flex:none}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(16px);background:#11263b;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:600;z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 40px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}.toast.show{opacity:1;transform:translateX(-50%)}
+.qas{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}@media(min-width:620px){.qas{grid-template-columns:1fr 1fr}}
+.qa{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;border:0;color:#fff;text-align:left;box-shadow:var(--shadow);width:100%}.qa .qi{font-size:24px;width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}.qa b{display:block;font-size:15.5px}.qa span{font-size:11.5px;opacity:.92}.qa.dep{background:linear-gradient(135deg,var(--primary),var(--primary-dark))}.qa.rec{background:linear-gradient(135deg,#e8a11c,#b96f06)}
+.pcard{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--primary);border-radius:18px;padding:12px 13px;box-shadow:var(--shadow-sm);margin-top:9px;cursor:pointer}.pcard.rec{border-left-color:var(--accent)}.pcard:active{transform:scale(.99)}
+.phead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pno{font-size:12px;font-weight:850;letter-spacing:.02em;color:var(--muted);margin-right:auto}.dir-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;background:var(--primary-soft);color:var(--primary)}.pcard.rec .dir-badge{background:var(--accent-soft);color:#8a5a00}
+.proute{display:flex;align-items:center;gap:6px;margin:8px 0 3px;font-size:14px;line-height:1.25;flex-wrap:wrap}.proute b{font-weight:750}.proute .arr{color:var(--muted);font-size:12px}.pmeta{font-size:11.5px;color:var(--muted)}
+.tl{margin-top:8px}.tl-i{display:flex;gap:10px;align-items:flex-start;position:relative;padding-bottom:12px}.tl-i:last-child{padding-bottom:0}.tl-dot{width:12px;height:12px;border-radius:50%;background:var(--primary);margin-top:4px;flex:none;box-shadow:0 0 0 3px var(--primary-soft)}.tl-i.todo .tl-dot{background:var(--line);box-shadow:none}.tl-i b{font-size:12.5px;display:block}.tl-i span{font-size:11px;color:var(--muted)}.tl-i:before{content:"";position:absolute;left:5.5px;top:16px;bottom:0;width:1px;background:var(--line)}.tl-i:last-child:before{display:none}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv div{background:var(--bg);border-radius:12px;padding:8px 10px;min-width:0}.kv em{display:block;font-style:normal;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.kv b{font-size:13px;word-break:break-word}.kv .wide{grid-column:1/-1}
+.qrcard{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:16px;padding:10px 12px;margin-top:10px}.qrimg{width:104px;height:104px;flex:none;background:#fff;border-radius:12px;padding:5px;border:1px solid var(--line)}.qrimg svg{width:100%;height:100%;display:block}.qrcard b{display:block;font-size:13px}.qrcard span{display:block;font-size:11px;color:var(--muted);line-height:1.4}.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.03em}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pick button{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:13px 10px;text-align:center;color:var(--text)}.pick button b{display:block;font-size:15px}.pick button span{font-size:11px;color:var(--muted)}.pick button .pi{font-size:26px;display:block;margin-bottom:4px;line-height:1.2}.pick button.on{border-color:var(--primary);background:var(--primary-soft)}.pick button.on.rec{border-color:#e39a17;background:var(--accent-soft)}
+.fsec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow-sm);margin-top:12px}.fsec h3{font-size:14px;display:flex;align-items:center;gap:7px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:12px;padding:0 2px}.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;height:100%}.bstack{flex:1;display:flex;align-items:flex-end;gap:3px;width:100%;justify-content:center}.bar{width:11px;border-radius:6px 6px 3px 3px;min-height:3px;background:var(--primary)}.bar.acc{background:var(--accent)}.blab{font-size:9.5px;color:var(--muted);white-space:nowrap}.bval{font-size:9px;color:var(--muted);height:12px}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:8px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--primary);margin-right:4px;vertical-align:-1px}.legend i.acc{background:var(--accent)}
+.toprow{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px}.toprow .tn{flex:0 0 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}.toprow .tbar{flex:1;height:8px;border-radius:99px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}.toprow .tbar i{display:block;height:100%;background:var(--primary);border-radius:99px}.toprow .tv{width:24px;text-align:right;color:var(--muted)}
+.setlogo{display:flex;align-items:center;gap:12px}.logoprev{width:64px;height:64px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(145deg,var(--primary),var(--primary-dark));flex:none}.logoprev img,.logoprev svg{width:100%;height:100%;display:block;object-fit:cover}.swatches{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px;align-items:center}.sw{width:36px;height:36px;border-radius:50%;border:3px solid transparent;box-shadow:var(--shadow-sm)}.sw.on{border-color:var(--text)}.colorin{width:44px;height:36px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--card)}
+/* ---------- Documents (reçus, étiquettes) : toujours sur fond papier blanc ---------- */
+.sheet{background:#ffffff;color:#16222f;border-radius:16px;padding:20px 18px;font-size:13px;line-height:1.4;max-width:720px;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.14);text-align:left}
+.sh-top{display:flex;gap:11px;align-items:center;padding-bottom:11px;border-bottom:3px solid var(--p,#0a5da8)}
+.sh-logo{width:54px;height:54px;border-radius:14px;overflow:hidden;flex:none;background:var(--p,#0a5da8)}.sh-logo img,.sh-logo svg{width:100%;height:100%;display:block}
+.sh-org{flex:1;min-width:0}.sh-org strong{display:block;font-size:19px;line-height:1.15;color:#10243a}.sh-org span{display:block;font-size:11px;color:#5d7183;line-height:1.35}
+.sh-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 3px;flex-wrap:wrap}.sh-title h2{font-size:19px;letter-spacing:.04em;color:var(--p,#0a5da8);font-weight:900;margin:0}.sh-no{background:var(--p,#0a5da8);color:#fff;font-weight:800;font-size:14px;padding:6px 12px;border-radius:9px;letter-spacing:.03em}
+.sh-sub{font-size:11px;color:#5d7183}
+.sh-grid{display:flex;gap:12px;margin-top:12px}.sh-box{flex:1;min-width:0;border:1px solid #d7e1ea;border-radius:12px;padding:9px 11px;background:#f8fafc}.sh-box h4{font-size:9.5px;letter-spacing:.09em;color:#5d7183;margin:0 0 3px;text-transform:uppercase}.sh-box b{display:block;font-size:13.5px}.sh-box span{display:block;font-size:11.5px;color:#3d5062;word-break:break-word}
+.sh-body{display:flex;gap:12px;margin-top:12px;align-items:flex-start}.sh-qr{width:112px;height:112px;flex:none;background:#fff;border:1px solid #d7e1ea;border-radius:12px;padding:5px}.sh-qr svg{width:100%;height:100%;display:block}
+.sh-fields{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;min-width:0}.sh-f{min-width:0}.sh-f em{display:block;font-style:normal;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:#5d7183}.sh-f b{font-size:12.5px;display:block;word-break:break-word}.sh-f.wide{grid-column:1/-1}
+.sh-sign{display:flex;gap:12px;margin-top:8px}.sh-sign div{flex:1;border-top:1px dashed #9fb2c2;padding-top:5px;font-size:10.5px;color:#5d7183;text-align:center;margin-top:34px}
+.sh-foot{margin-top:12px;border-top:1px solid #d7e1ea;padding-top:7px;font-size:10.5px;color:#5d7183;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.sh-note{font-size:11px;color:#3d5062;margin-top:9px;background:#f1f6fb;border-radius:9px;padding:7px 10px}
+.label{background:#fff;color:#0e1c28;width:100%;max-width:400px;margin:0 auto;border-radius:14px;padding:16px 15px;border:2px solid #16222f;box-shadow:0 6px 24px rgba(0,0,0,.14);text-align:left}
+.lb-top{display:flex;align-items:center;gap:9px;border-bottom:2px solid #16222f;padding-bottom:8px}.lb-top .sh-logo{width:38px;height:38px;border-radius:10px}.lb-top b{font-size:15px;display:block;line-height:1.1}.lb-top span{font-size:10px;color:#4b5f72}
+.lb-kind{display:inline-block;margin-top:10px;background:var(--p,#0a5da8);color:#fff;font-weight:850;font-size:12px;letter-spacing:.08em;padding:5px 11px;border-radius:8px}.lb-kind.rec{background:#b96f06}
+.lb-no{font-size:30px;font-weight:900;letter-spacing:-.01em;line-height:1.1;margin-top:4px;color:#0e1c28;word-break:break-word}
+.lb-qr{width:190px;height:190px;margin:10px auto 8px;background:#fff}.lb-qr svg{width:100%;height:100%;display:block}
+.lb-route{border-top:1px solid #b9c7d4;border-bottom:1px solid #b9c7d4;padding:8px 0;margin-top:4px}.lb-route div{font-size:12px;line-height:1.4}.lb-route em{font-style:normal;font-weight:800;font-size:10px;letter-spacing:.06em;color:#4b5f72;display:inline-block;width:66px}.lb-route b{font-size:14px}
+.lb-foot{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#33485c;margin-top:8px;flex-wrap:wrap}
+/* ---------- Impression ---------- */
+#printArea{display:none}
+@page{size:A4;margin:11mm}
+@media print{
+  html,body{background:#fff!important}
+  body > *:not(#printArea){display:none!important}
+  #printArea{display:block!important;position:static;margin:0;padding:0;background:#fff}
+  #printArea .sheet{box-shadow:none;border-radius:0;max-width:none;padding:0;font-size:12px}
+  #printArea .label{box-shadow:none;max-width:none;width:100%;border-radius:0;border:2px solid #16222f;padding:8mm}
+  #printArea .lb-qr{width:70mm;height:70mm}
+  #printArea .lb-no{font-size:34pt}
+  #printArea .sh-qr{width:32mm;height:32mm}
+}
+@media(max-width:420px){.sh-body{flex-direction:column}.sh-qr{width:118px;height:118px;align-self:center}.sh-fields{width:100%}.sh-grid{flex-direction:column}.label{max-width:none}.lb-qr{width:170px;height:170px}}
+
+</style></head><body>
+<div class="topbar">
+  <div class="brand"><div class="brand-logo" id="brandLogo"></div><div><h1 id="brandName">Ma Poste</h1><p id="brandSub">Agence de colis et de courrier</p></div></div>
+  <button class="iconbtn" id="themeBtn" onclick="toggleTheme()" title="Thème clair / sombre" aria-label="Changer de thème">🌙</button>
+</div>
+<main id="view"></main>
+<nav class="nav" id="nav"></nav>
+<div class="modal" id="modal"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle"></h3><button class="xbtn" onclick="closeModal()" aria-label="Fermer">✕</button></div><div id="modalBody"></div></div></div>
+<div class="modal" id="docModal"><div class="modal-box"><div class="modal-head"><h3 id="docTitle"></h3><button class="xbtn" onclick="closeDoc()" aria-label="Fermer">✕</button></div><div id="docPreview"></div><div class="doc-actions" id="docActions"></div></div></div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+<input type="file" id="fileLogo" accept="image/*" style="display:none" onchange="chargerLogo(this)">
+<input type="file" id="fileImport" accept=".json,application/json,text/plain,*/*" style="display:none" onchange="importerJSON(this)">
+
+<script>
+/* ============ QRLIB ============ */
+var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(l=4*u+17),e(0,0),e(l-7,0),e(0,l-7),i(),o(),v(t,r),7<=u&&h(t),null==n&&(n=w(u,f,c)),d(n,r)}var u=t,f=y[r],g=null,l=0,n=null,c=[],s={},e=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||l<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||l<=r+n||(g[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},o=function(){for(var t=8;t<l-8;t+=1)null==g[t][6]&&(g[t][6]=t%2==0);for(var r=8;r<l-8;r+=1)null==g[6][r]&&(g[6][r]=r%2==0)},i=function(){for(var t=B.getPatternPosition(u),r=0;r<t.length;r+=1)for(var e=0;e<t.length;e+=1){var n=t[r],o=t[e];if(null==g[n][o])for(var i=-2;i<=2;i+=1)for(var a=-2;a<=2;a+=1)g[n+i][o+a]=-2==i||2==i||-2==a||2==a||0==i&&0==a}},h=function(t){for(var r=B.getBCHTypeNumber(u),e=0;e<18;e+=1){var n=!t&&1==(r>>e&1);g[Math.floor(e/3)][e%3+l-8-3]=n}for(e=0;e<18;e+=1){n=!t&&1==(r>>e&1);g[e%3+l-8-3][Math.floor(e/3)]=n}},v=function(t,r){for(var e=f<<3|r,n=B.getBCHTypeInfo(e),o=0;o<15;o+=1){var i=!t&&1==(n>>o&1);o<6?g[o][8]=i:o<8?g[o+1][8]=i:g[l-15+o][8]=i}for(o=0;o<15;o+=1){i=!t&&1==(n>>o&1);o<8?g[8][l-o-1]=i:o<9?g[8][15-o-1+1]=i:g[8][15-o-1]=i}g[l-8][8]=!t},d=function(t,r){for(var e=-1,n=l-1,o=7,i=0,a=B.getMaskFunction(r),u=l-1;0<u;u-=2)for(6==u&&(u-=1);;){for(var f=0;f<2;f+=1)if(null==g[n][u-f]){var c=!1;i<t.length&&(c=1==(t[i]>>>o&1)),a(n,u-f)&&(c=!c),g[n][u-f]=c,-1==(o-=1)&&(i+=1,o=7)}if((n+=e)<0||l<=n){n-=e,e=-e;break}}},w=function(t,r,e){for(var n=b.getRSBlocks(t,r),o=M(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=C(i[u],l.getLength()-1).mod(l);a[u]=new Array(l.getLength()-1);for(g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=0<=s?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};s.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=x(t);break;case"Alphanumeric":e=m(t);break;case"Byte":e=L(t);break;case"Kanji":e=D(t);break;default:throw"mode:"+r}c.push(e),n=null},s.isDark=function(t,r){if(t<0||l<=t||r<0||l<=r)throw t+","+r;return g[t][r]},s.getModuleCount=function(){return l},s.make=function(){if(u<1){for(var t=1;t<40;t++){for(var r=b.getRSBlocks(t,f),e=M(),n=0;n<c.length;n++){var o=c[n];e.put(o.getMode(),4),e.put(o.getLength(),B.getLengthInBits(o.getMode(),t)),o.write(e)}var i=0;for(n=0;n<r.length;n++)i+=r[n].dataCount;if(e.getLengthInBits()<=8*i)break}u=t}a(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){a(!0,e);var n=B.getLostPoint(s);(0==e||n<t)&&(t=n,r=e)}return r}())},s.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<s.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<s.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=s.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},s.createSvgTag=function(t,r,e,n){var o={};"object"==typeof t&&(t=(o=t).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,f,c=s.getModuleCount()*t+2*r,g="";for(f="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",g+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',g+=o.scalable?"":' width="'+c+'px" height="'+c+'px"',g+=' viewBox="0 0 '+c+" "+c+'" ',g+=' preserveAspectRatio="xMinYMin meet"',g+=n.text||e.text?' role="img" aria-labelledby="'+p([n.id,e.id].join(" ").trim())+'"':"",g+=">",g+=n.text?'<title id="'+p(n.id)+'">'+p(n.text)+"</title>":"",g+=e.text?'<description id="'+p(e.id)+'">'+p(e.text)+"</description>":"",g+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',g+='<path d="',a=0;a<s.getModuleCount();a+=1)for(u=a*t+r,i=0;i<s.getModuleCount();i+=1)s.isDark(a,i)&&(g+="M"+(i*t+r)+","+u+f);return g+='" stroke="transparent" fill="black"/>',g+="</svg>"},s.createDataURL=function(o,t){o=o||2,t=void 0===t?4*o:t;var r=s.getModuleCount()*o+2*t,i=t,a=r-t;return I(r,r,function(t,r){if(i<=t&&t<a&&i<=r&&r<a){var e=Math.floor((t-i)/o),n=Math.floor((r-i)/o);return s.isDark(n,e)?0:1}return 1})},s.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=s.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=s.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=p(e),o+='"'),o+="/>"};var p=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return s.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*s.getModuleCount()+2*t,u=t,f=a-t,c={"██":"█","█ ":"▀"," █":"▄","  ":" "},g={"██":"▀","█ ":"▀"," █":" ","  ":" "},l="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<f&&u<=r&&r<f&&s.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<f&&u<=r+1&&r+1<f&&s.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",l+=t<1&&f<=r+1?g[i]:c[i];l+="\n"}return a%2&&0<t?l.substring(0,l.length-a-1)+Array(1+a).join("▀"):l.substring(0,l.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=s.getModuleCount()*t+2*r,u=r,f=a-r,c=Array(t+1).join("██"),g=Array(t+1).join("  "),l="",h="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),h="",n=0;n<a;n+=1)i=1,u<=n&&n<f&&u<=e&&e<f&&s.isDark(o,Math.floor((n-u)/t))&&(i=0),h+=i?c:g;for(o=0;o<t;o+=1)l+=h+"\n"}return l.substring(0,l.length-1)},s.renderTo2dContext=function(t,r){r=r||2;for(var e=s.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=s.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},s}i.stringToBytes=(i.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,i.createStringToBytes=function(u,f){var i=function(){function t(){var t=r.read();if(-1==t)throw"eof";return t}for(var r=S(u),e=0,n={};;){var o=r.read();if(-1==o)break;var i=t(),a=t()<<8|t();n[String.fromCharCode(o<<8|i)]=a,e+=1}if(e!=f)throw e+" != "+f;return n}(),a="?".charCodeAt(0);return function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);if(n<128)r.push(n);else{var o=i[t.charAt(e)];"number"==typeof o?(255&o)==o?r.push(o):(r.push(o>>>8),r.push(255&o)):r.push(a)}}return r}};var r,t,a=1,u=2,o=4,f=8,y={L:1,M:0,Q:3,H:2},e=0,n=1,c=2,g=3,l=4,h=5,s=6,v=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],(t={}).getBCHTypeInfo=function(t){for(var r=t<<10;0<=d(r)-d(1335);)r^=1335<<d(r)-d(1335);return 21522^(t<<10|r)},t.getBCHTypeNumber=function(t){for(var r=t<<12;0<=d(r)-d(7973);)r^=7973<<d(r)-d(7973);return t<<12|r},t.getPatternPosition=function(t){return r[t-1]},t.getMaskFunction=function(t){switch(t){case e:return function(t,r){return(t+r)%2==0};case n:return function(t,r){return t%2==0};case c:return function(t,r){return r%3==0};case g:return function(t,r){return(t+r)%3==0};case l:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case h:return function(t,r){return t*r%2+t*r%3==0};case s:return function(t,r){return(t*r%2+t*r%3)%2==0};case v:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},t.getErrorCorrectPolynomial=function(t){for(var r=C([1],0),e=0;e<t;e+=1)r=r.multiply(C([1,w.gexp(e)],0));return r},t.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case o:case f:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case o:return 16;case f:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case o:return 16;case f:return 12;default:throw"mode:"+t}}},t.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);5<i&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},t);function d(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r}var w=function(){for(var r=new Array(256),e=new Array(256),t=0;t<8;t+=1)r[t]=1<<t;for(t=8;t<256;t+=1)r[t]=r[t-4]^r[t-5]^r[t-6]^r[t-8];for(t=0;t<255;t+=1)e[r[t]]=t;var n={glog:function(t){if(t<1)throw"glog("+t+")";return e[t]},gexp:function(t){for(;t<0;)t+=255;for(;256<=t;)t-=255;return r[t]}};return n}();function C(n,o){if(void 0===n.length)throw n.length+"/"+o;var r=function(){for(var t=0;t<n.length&&0==n[t];)t+=1;for(var r=new Array(n.length-t+o),e=0;e<n.length-t;e+=1)r[e]=n[e+t];return r}(),i={getAt:function(t){return r[t]},getLength:function(){return r.length},multiply:function(t){for(var r=new Array(i.getLength()+t.getLength()-1),e=0;e<i.getLength();e+=1)for(var n=0;n<t.getLength();n+=1)r[e+n]^=w.gexp(w.glog(i.getAt(e))+w.glog(t.getAt(n)));return C(r,0)},mod:function(t){if(i.getLength()-t.getLength()<0)return i;for(var r=w.glog(i.getAt(0))-w.glog(t.getAt(0)),e=new Array(i.getLength()),n=0;n<i.getLength();n+=1)e[n]=i.getAt(n);for(n=0;n<t.getLength();n+=1)e[n]^=w.gexp(w.glog(t.getAt(n))+r);return C(e,0).mod(t)}};return i}function p(){var e=[],o={writeByte:function(t){e.push(255&t)},writeShort:function(t){o.writeByte(t),o.writeByte(t>>>8)},writeBytes:function(t,r,e){r=r||0,e=e||t.length;for(var n=0;n<e;n+=1)o.writeByte(t[n+r])},writeString:function(t){for(var r=0;r<t.length;r+=1)o.writeByte(t.charCodeAt(r))},toByteArray:function(){return e},toString:function(){var t="";t+="[";for(var r=0;r<e.length;r+=1)0<r&&(t+=","),t+=e[r];return t+="]"}};return o}var k,A,b=(k=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],(A={}).getRSBlocks=function(t,r){var e=function(t,r){switch(r){case y.L:return k[4*(t-1)+0];case y.M:return k[4*(t-1)+1];case y.Q:return k[4*(t-1)+2];case y.H:return k[4*(t-1)+3];default:return}}(t,r);if(void 0===e)throw"bad rs block @ typeNumber:"+t+"/errorCorrectionLevel:"+r;for(var n,o,i=e.length/3,a=[],u=0;u<i;u+=1)for(var f=e[3*u+0],c=e[3*u+1],g=e[3*u+2],l=0;l<f;l+=1)a.push((n=g,o=void 0,(o={}).totalCount=c,o.dataCount=n,o));return a},A),M=function(){var e=[],n=0,o={getBuffer:function(){return e},getAt:function(t){var r=Math.floor(t/8);return 1==(e[r]>>>7-t%8&1)},put:function(t,r){for(var e=0;e<r;e+=1)o.putBit(1==(t>>>r-e-1&1))},getLengthInBits:function(){return n},putBit:function(t){var r=Math.floor(n/8);e.length<=r&&e.push(0),t&&(e[r]|=128>>>n%8),n+=1}};return o},x=function(t){var r=a,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+2<r.length;)t.put(o(r.substring(e,e+3)),10),e+=3;e<r.length&&(r.length-e==1?t.put(o(r.substring(e,e+1)),4):r.length-e==2&&t.put(o(r.substring(e,e+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return e},m=function(t){var r=u,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+1<r.length;)t.put(45*o(r.charAt(e))+o(r.charAt(e+1)),11),e+=2;e<r.length&&t.put(o(r.charAt(e)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return e},L=function(t){var r=o,e=i.stringToBytes(t),n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=0;r<e.length;r+=1)t.put(e[r],8)}};return n},D=function(t){var r=f,e=i.stringToBytesFuncs.SJIS;if(!e)throw"sjis not supported.";!function(){var t=e("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=e(t),n={getMode:function(){return r},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return n},S=function(t){var e=t,n=0,o=0,i=0,r={read:function(){for(;i<8;){if(n>=e.length){if(0==i)return-1;throw"unexpected end of file./"+i}var t=e.charAt(n);if(n+=1,"="==t)return i=0,-1;t.match(/^\s$/)||(o=o<<6|a(t.charCodeAt(0)),i+=6)}var r=o>>>i-8&255;return i-=8,r}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return r},I=function(t,r,e){for(var n=function(t,r){var n=t,o=r,l=new Array(t*r),e={setPixel:function(t,r,e){l[r*n+t]=e},write:function(t){t.writeString("GIF87a"),t.writeShort(n),t.writeShort(o),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(n),t.writeShort(o),t.writeByte(0);var r=i(2);t.writeByte(2);for(var e=0;255<r.length-e;)t.writeByte(255),t.writeBytes(r,e,255),e+=255;t.writeByte(r.length-e),t.writeBytes(r,e,r.length-e),t.writeByte(0),t.writeString(";")}},i=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,o=h(),i=0;i<r;i+=1)o.add(String.fromCharCode(i));o.add(String.fromCharCode(r)),o.add(String.fromCharCode(e));var a=p(),u=function(t){var e=t,n=0,o=0,r={write:function(t,r){if(t>>>r!=0)throw"length over";for(;8<=n+r;)e.writeByte(255&(t<<n|o)),r-=8-n,t>>>=8-n,n=o=0;o|=t<<n,n+=r},flush:function(){0<n&&e.writeByte(o)}};return r}(a);u.write(r,n);var f=0,c=String.fromCharCode(l[f]);for(f+=1;f<l.length;){var g=String.fromCharCode(l[f]);f+=1,o.contains(c+g)?c+=g:(u.write(o.indexOf(c),n),o.size()<4095&&(o.size()==1<<n&&(n+=1),o.add(c+g)),c=g)}return u.write(o.indexOf(c),n),u.write(e,n),u.flush(),a.toByteArray()},h=function(){var r={},e=0,n={add:function(t){if(n.contains(t))throw"dup key:"+t;r[t]=e,e+=1},size:function(){return e},indexOf:function(t){return r[t]},contains:function(t){return void 0!==r[t]}};return n};return e}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=p();n.write(a);for(var u=function(){function e(t){a+=String.fromCharCode(r(63&t))}var n=0,o=0,i=0,a="",t={},r=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return t.writeByte=function(t){for(n=n<<8|255&t,o+=8,i+=1;6<=o;)e(n>>>o-6),o-=6},t.flush=function(){if(0<o&&(e(n<<6-o),o=n=0),i%3!=0)for(var t=3-i%3,r=0;r<t;r+=1)a+="="},t.toString=function(){return a},t}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return i}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||57344<=n?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+
+</script>
+<script>
+/* ============ Ma Poste 1.0 — registre de colis hors ligne ============ */
+var $=function(id){return document.getElementById(id)};
+var KEY='ma_poste_v1';
+var LOGO_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><linearGradient id="mpbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a86dc"/><stop offset="1" stop-color="#074a86"/></linearGradient><linearGradient id="mpfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd978"/><stop offset="1" stop-color="#f0a020"/></linearGradient><clipPath id="mpcl"><rect x="132" y="292" width="760" height="452" rx="52"/></clipPath></defs><rect width="1024" height="1024" rx="232" fill="url(#mpbg)"/><circle cx="812" cy="196" r="250" fill="#ffffff" opacity=".08"/><g clip-path="url(#mpcl)"><rect x="132" y="292" width="760" height="452" fill="#f7fbfe"/><path d="M132 744 L450 530 M892 744 L574 530" stroke="#c9dcec" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M132 344 L470 596 Q512 630 554 596 L892 344 L892 292 L132 292 Z" fill="url(#mpfl)"/></g><circle cx="512" cy="590" r="58" fill="#0a4f8f"/><circle cx="512" cy="590" r="58" fill="none" stroke="#ffffff" stroke-width="10"/><path d="M486 590 l18 20 l34 -40" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var _uid=0;
+var S=null;
+var ui={tab:'home',q:'',filter:'tous',period:'7',editing:null,newSens:'depart',draft:null};
+var TABS=[['home','🏠','Accueil'],['colis','📦','Colis'],['nouveau','➕','Nouveau'],['rapports','📊','Rapports'],['reglages','⚙️','Réglages']];
+var COLORS=['#0a5da8','#0b6b4f','#b3261e','#c2410c','#5b3ea8','#1f2937'];
+
+/* ---------- utilitaires ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad2(n){return (n<10?'0':'')+n;}
+function dateFR(ts){var d=new Date(ts);return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear();}
+function heureFR(ts){var d=new Date(ts);return pad2(d.getHours())+':'+pad2(d.getMinutes());}
+function dtFR(ts){return dateFR(ts)+' à '+heureFR(ts);}
+function dateLong(ts){try{return new Date(ts).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){return dateFR(ts);}}
+function startOfDay(ts){var d=new Date(ts);d.setHours(0,0,0,0);return d.getTime();}
+function fmtN(n){n=Number(n)||0;return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function gnf(n){return fmtN(n)+' '+(S.org.cur||'GNF');}
+function num(v){if(typeof v==='number')return v;var x=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isNaN(x)?0:x;}
+function kg(v){if(v==null||v==='')return '—';var x=Number(v);return (isNaN(x)?v:String(Math.round(x*100)/100)).replace('.',',')+' kg';}
+function h32(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}var s=(h>>>0).toString(16).toUpperCase();while(s.length<8)s='0'+s;return s;}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2800);}
+function logoSVG(){_uid++;var u='m'+_uid;return LOGO_SVG.replace(/mpbg/g,u+'bg').replace(/mpfl/g,u+'fl').replace(/mpcl/g,u+'cl');}
+function logoHTML(){var lg=S&&S.org&&S.org.logo;return lg?'<img src="'+lg+'" alt="Logo">':logoSVG();}
+
+/* ---------- état ---------- */
+function defState(){return {org:{name:'Ma Poste',sub:'Agence de colis et de courrier',owner:'',phone:'',address:'',slogan:'Votre colis, en toute confiance.',note:'Conservez ce reçu et présentez-le pour toute réclamation.',color:'#0a5da8',theme:'light',logo:'',cur:'GNF',pDep:'DEP',pRec:'REC',pLiv:'LIV',cats:'Document, Petit colis, Carton, Fragile, Alimentaire, Électronique, Vêtements, Autre'},parcels:[],meta:{dep:{y:0,n:0},rec:{y:0,n:0},liv:{y:0,n:0}},createdAt:Date.now()};}
+function load(){try{var r=localStorage.getItem(KEY);S=r?JSON.parse(r):null;}catch(e){S=null;}if(!S||typeof S!=='object')S=defState();var d=defState();if(!S.org)S.org={};for(var k in d.org){if(S.org[k]===undefined||S.org[k]===null)S.org[k]=d.org[k];}if(!S.meta)S.meta=d.meta;['dep','rec','liv'].forEach(function(k){if(!S.meta[k])S.meta[k]={y:0,n:0};});if(!Array.isArray(S.parcels))S.parcels=[];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Stockage plein : sauvegardez puis réduisez le logo.');}}
+function cats(){var a=String(S.org.cats||'').split(',').map(function(x){return x.trim();}).filter(function(x){return x;});return a.length?a:['Autre'];}
+function nextNo(kind){var y=new Date().getFullYear();var m=S.meta[kind]||(S.meta[kind]={y:0,n:0});if(m.y!==y){m.y=y;m.n=0;}m.n++;var pre=kind==='dep'?S.org.pDep:kind==='rec'?S.org.pRec:S.org.pLiv;pre=String(pre||'').trim().toUpperCase()||(kind==='dep'?'DEP':kind==='rec'?'REC':'LIV');return pre+'-'+y+'-'+('0000'+m.n).slice(-4);}
+
+/* ---------- thème ---------- */
+function hex2rgb(h){h=String(h||'').replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return [parseInt(h.slice(0,2),16)||0,parseInt(h.slice(2,4),16)||0,parseInt(h.slice(4,6),16)||0];}
+function rgb2hex(r,g,b){function f(v){v=Math.max(0,Math.min(255,Math.round(v)));return ('0'+v.toString(16)).slice(-2);}return '#'+f(r)+f(g)+f(b);}
+function mixc(a,b,t){var A=hex2rgb(a),B=hex2rgb(b);return rgb2hex(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t);}
+function applyTheme(){var o=S.org,r=document.documentElement,p=/^#[0-9a-fA-F]{6}$/.test(o.color||'')?o.color:'#0a5da8';r.style.setProperty('--primary',p);r.style.setProperty('--primary-dark',mixc(p,'#000000',0.3));r.style.setProperty('--primary-soft',o.theme==='dark'?mixc(p,'#101c2b',0.8):mixc(p,'#ffffff',0.88));r.setAttribute('data-theme',o.theme==='dark'?'dark':'light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',o.theme==='dark'?'#08111c':mixc(p,'#000000',0.3));var tb=$('themeBtn');if(tb)tb.textContent=o.theme==='dark'?'☀️':'🌙';}
+function toggleTheme(){S.org.theme=S.org.theme==='dark'?'light':'dark';applyTheme();save();render();}
+function refreshBrand(){$('brandName').textContent=S.org.name||'Ma Poste';$('brandSub').textContent=S.org.sub||S.org.slogan||'';$('brandLogo').innerHTML=logoHTML();document.title=(S.org.name||'Ma Poste')+' — registre de colis';}
+
+/* ---------- navigation ---------- */
+function navHTML(){return TABS.map(function(t){return '<button class="'+(ui.tab===t[0]?'active':'')+'" onclick="go(\''+t[0]+'\')"><span class="ni">'+t[1]+'</span>'+t[2]+'</button>';}).join('');}
+function go(tab){ui.tab=tab;render();window.scrollTo(0,0);}
+function render(){$('nav').innerHTML=navHTML();refreshBrand();applyTheme();var v=$('view');if(ui.tab==='home')v.innerHTML=renderHome();else if(ui.tab==='colis')v.innerHTML=renderColis();else if(ui.tab==='nouveau')v.innerHTML=renderNew();else if(ui.tab==='rapports')v.innerHTML=renderReports();else v.innerHTML=renderSettings();}
+
+/* ---------- statuts ---------- */
+function statutLabel(p){if(p.statut==='annule')return 'Annulé';if(p.statut==='livre')return p.sens==='depart'?'Livré':'Remis';if(p.statut==='arrive')return p.sens==='depart'?'Arrivé':'Reçu au poste';if(p.statut==='transit')return 'En transit';return p.sens==='depart'?'Déposé':'Reçu au poste';}
+function statutClass(p){if(p.statut==='annule')return 'danger';if(p.statut==='livre')return 'good';if(p.statut==='transit')return 'warn';return '';}
+function isRec(p){return p.sens==='reception';}
+function pcardHTML(p){var d=isRec(p);return '<div class="pcard '+(d?'rec':'')+'" onclick="openParcel(\''+p.id+'\')"><div class="phead"><span class="dir-badge">'+(d?'📥 RÉCEPTION':'📤 DÉPART')+'</span><span class="pill '+statutClass(p)+'">'+statutLabel(p)+'</span><span class="pno">'+esc(p.no)+'</span></div><div class="proute"><b>'+esc(p.exp.nom||'—')+'</b><span class="arr">→</span><b>'+esc(p.des.nom||'—')+'</b></div><div class="pmeta">'+dateFR(p.date)+' · '+esc(p.des.adr||p.exp.adr||p.cat||'')+' · '+gnf(p.frais)+'</div></div>';}
+function listItemHTML(p){var d=isRec(p);return '<div class="list-item" onclick="openParcel(\''+p.id+'\')" style="cursor:pointer"><div class="avatar '+(d?'rec':'')+'">'+(d?'📥':'📤')+'</div><div class="li-body"><b>'+esc(p.exp.nom||'—')+' → '+esc(p.des.nom||'—')+'</b><span>'+esc(p.no)+' · '+statutLabel(p)+' · '+dateFR(p.date)+'</span></div><div class="li-right">'+gnf(p.frais)+'</div></div>';}
+
+/* ---------- accueil ---------- */
+function newParcel(sens){ui.editing=null;ui.draft=null;ui.newSens=sens||'depart';ui.tab='nouveau';render();window.scrollTo(0,0);}
+function goFilter(f){ui.filter=f;ui.q='';ui.tab='colis';render();window.scrollTo(0,0);}
+function renderHome(){
+ var now=Date.now(),td=startOfDay(now);
+ var act=S.parcels.filter(function(p){return p.statut!=='annule';});
+ var today=act.filter(function(p){return p.date>=td;});
+ var depT=today.filter(function(p){return p.sens==='depart';}).length;
+ var recT=today.filter(function(p){return p.sens==='reception';}).length;
+ var enCours=act.filter(function(p){return p.statut!=='livre';}).length;
+ var aRem=act.filter(function(p){return p.statut==='arrive';});
+ var livres=act.filter(function(p){return p.statut==='livre';}).length;
+ var recents=act.slice().sort(function(a,b){return (b.createdAt||b.date)-(a.createdAt||a.date);}).slice(0,5);
+ var h='<section class="hero"><div><div class="eyebrow">'+esc(dateLong(now))+'</div><h2>'+esc(S.org.name||'Ma Poste')+'</h2>'+(S.org.slogan?'<p class="slogan">'+esc(S.org.slogan)+'</p>':'')+'</div><div class="hero-total"><span>Colis enregistrés aujourd\'hui</span><strong>'+today.length+'</strong></div></section>';
+ h+='<div class="qas"><button class="qa dep" onclick="newParcel(\'depart\')"><span class="qi">📤</span><span><b>Enregistrer un départ</b><span>Colis déposé par un expéditeur</span></span></button><button class="qa rec" onclick="newParcel(\'reception\')"><span class="qi">📥</span><span><b>Enregistrer une réception</b><span>Colis reçu au poste</span></span></button></div>';
+ h+='<div class="cards" style="margin-top:12px"><div class="stat primary"><span class="st">Départs aujourd\'hui</span><strong>'+depT+'</strong><small>colis déposés</small></div><div class="stat warn"><span class="st">Réceptions aujourd\'hui</span><strong>'+recT+'</strong><small>colis reçus</small></div><div class="stat"><span class="st">En cours</span><strong>'+enCours+'</strong><small>à suivre ou à remettre</small></div><div class="stat good"><span class="st">Livrés</span><strong>'+livres+'</strong><small>depuis le début</small></div></div>';
+ if(aRem.length){h+='<div class="alert" onclick="goFilter(\'aremettre\')" style="cursor:pointer"><div><b>'+aRem.length+' colis en attente de remise</b><span>Appuyez pour les retrouver et remettre le colis au destinataire.</span></div><span class="pill warn">À remettre</span></div>';}
+ h+='<div class="section-title"><h3>Derniers colis</h3><button class="linkbtn" onclick="go(\'colis\')">Tout voir →</button></div>';
+ if(recents.length){h+='<div class="card">'+recents.map(listItemHTML).join('')+'</div>';}
+ else{h+='<div class="card"><div class="empty"><span class="big">📦</span>Aucun colis pour l\'instant.<br>Enregistrez un départ ou une réception pour commencer.</div></div>';}
+ h+='<p class="hint" style="text-align:center;margin-top:16px">🔒 Données enregistrées uniquement sur ce téléphone. Functions hors ligne.</p>';
+ return h;
+}
+
+/* ---------- registre des colis ---------- */
+var FILTERS=[['tous','Tous'],['depart','Départs'],['reception','Réceptions'],['aremettre','À remettre'],['encours','En cours'],['livre','Livrés']];
+function matchFilter(p,f){
+ if(f==='depart')return p.sens==='depart';
+ if(f==='reception')return p.sens==='reception';
+ if(f==='aremettre')return p.statut==='arrive';
+ if(f==='encours')return p.statut!=='livre'&&p.statut!=='annule';
+ if(f==='livre')return p.statut==='livre';
+ return true;
+}
+function filteredParcels(){
+ var q=(ui.q||'').trim().toLowerCase();
+ return S.parcels.filter(function(p){
+   if(ui.filter!=='tous' && !matchFilter(p,ui.filter)) return false;
+   if(!q) return true;
+   var hay=[p.no,p.exp.nom,p.exp.tel,p.exp.adr,p.des.nom,p.des.tel,p.des.adr,p.contenu,p.cat,p.code,p.notes].join(' ').toLowerCase();
+   return hay.indexOf(q)>=0;
+ }).sort(function(a,b){return (b.date||0)-(a.date||0);});
+}
+function setFilter(f){ui.filter=f;render();}
+function onSearch(v){ui.q=v;var c=$('colisList');if(c)c.innerHTML=colisListHTML();}
+function colisListHTML(){
+ var list=filteredParcels();
+ if(!list.length) return '<div class="card"><div class="empty"><span class="big">🔎</span>Aucun colis trouvé.<br>Modifiez la recherche ou le filtre.</div></div>';
+ return list.map(pcardHTML).join('');
+}
+function renderColis(){
+ var h='<div class="section-title" style="margin-top:2px"><h3>Registre des colis</h3><span class="muted">'+S.parcels.length+' enregistré'+(S.parcels.length>1?'s':'')+'</span></div>';
+ h+='<div class="searchbar"><span>🔍</span><input id="colisSearch" type="search" placeholder="N° de colis, nom, téléphone, contenu…" value="'+esc(ui.q)+'" oninput="onSearch(this.value)"></div>';
+ h+='<div class="scrollx">'+FILTERS.map(function(f){return '<button class="chip '+(ui.filter===f[0]?'active':'')+'" onclick="setFilter(\''+f[0]+'\')">'+f[1]+'</button>';}).join('')+'</div>';
+ h+='<div id="colisList">'+colisListHTML()+'</div>';
+ return h;
+}
+
+/* ---------- fenêtres ---------- */
+function openModal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.add('open');}
+function closeModal(){$('modal').classList.remove('open');}
+function byId(id){for(var i=0;i<S.parcels.length;i++)if(S.parcels[i].id===id)return S.parcels[i];return null;}
+var ETAPES={depart:[['enregistre','Colis déposé'],['transit','En transit'],['arrive','Arrivé à destination'],['livre','Livré au destinataire']],reception:[['arrive','Colis reçu au poste'],['livre','Remis au destinataire']]};
+
+/* ---------- fiche colis ---------- */
+function ficheHTML(p){
+ var d=isRec(p);
+ var h='<div class="phead"><span class="dir-badge">'+(d?'📥 RÉCEPTION':'📤 DÉPART')+'</span><span class="pill '+statutClass(p)+'">'+statutLabel(p)+'</span><span class="pno">'+esc(p.no)+'</span></div>';
+ h+='<div class="qrcard"><div class="qrimg">'+qrSVG(qrTxtRecu(p))+'</div><div><b>Code QR du colis</b><span>Scannez-le avec n\'importe quel téléphone pour retrouver le numéro, l\'expéditeur, le destinataire et le contenu.</span><span class="code" style="margin-top:4px;display:block">'+esc(p.code)+'</span></div></div>';
+ h+='<div class="section-title" style="margin:14px 2px 6px"><h3 style="font-size:14px">Expéditeur</h3></div><div class="kv"><div><em>Nom</em><b>'+esc(p.exp.nom||'—')+'</b></div><div><em>Téléphone</em><b>'+esc(p.exp.tel||'—')+'</b></div><div class="wide"><em>Adresse / ville</em><b>'+esc(p.exp.adr||'—')+'</b></div></div>';
+ h+='<div class="section-title" style="margin:14px 2px 6px"><h3 style="font-size:14px">Destinataire</h3></div><div class="kv"><div><em>Nom</em><b>'+esc(p.des.nom||'—')+'</b></div><div><em>Téléphone</em><b>'+esc(p.des.tel||'—')+'</b></div><div class="wide"><em>Adresse / ville</em><b>'+esc(p.des.adr||'—')+'</b></div></div>';
+ h+='<div class="section-title" style="margin:14px 2px 6px"><h3 style="font-size:14px">Colis</h3></div><div class="kv"><div class="wide"><em>Contenu</em><b>'+esc(p.contenu||'—')+'</b></div><div><em>Catégorie</em><b>'+esc(p.cat||'—')+'</b></div><div><em>Poids</em><b>'+kg(p.poids)+'</b></div><div><em>Frais de port</em><b>'+gnf(p.frais)+'</b></div><div><em>Paiement</em><b>'+(p.paye==='apayer'?'À payer à la livraison':'Payé')+'</b></div>'+(p.notes?'<div class="wide"><em>Notes</em><b>'+esc(p.notes)+'</b></div>':'')+'</div>';
+ h+='<div class="section-title" style="margin:14px 2px 4px"><h3 style="font-size:14px">Suivi</h3></div><div class="tl">';
+ var steps=ETAPES[p.sens]; var hist=p.hist||[];
+ steps.forEach(function(s){
+   var ev=null; for(var k=0;k<hist.length;k++)if(hist[k].s===s[0])ev=hist[k];
+   h+='<div class="tl-i '+(ev?'':'todo')+'"><div class="tl-dot"></div><div><b>'+s[1]+'</b><span>'+(ev?dtFR(ev.at):'—')+'</span></div></div>';
+ });
+ if(p.statut==='annule'){var eva=null;hist.forEach(function(x){if(x.s==='annule')eva=x;});h+='<div class="tl-i"><div class="tl-dot" style="background:var(--danger);box-shadow:0 0 0 3px var(--danger-soft)"></div><div><b>Colis annulé</b><span>'+(eva?dtFR(eva.at):'—')+'</span></div></div>';}
+ h+='</div>';
+ if(p.liv){h+='<div class="kv" style="margin-top:10px"><div><em>Reçu de livraison</em><b>'+esc(p.liv.no)+'</b></div><div><em>Remis le</em><b>'+dtFR(p.liv.at)+'</b></div><div><em>Reçu par</em><b>'+esc(p.liv.par||p.des.nom)+'</b></div><div><em>Téléphone</em><b>'+esc(p.liv.tel||p.des.tel||'—')+'</b></div></div>';}
+ h+='<div class="actions">';
+ if(p.statut!=='livre'&&p.statut!=='annule'){
+   h+='<button class="btn full" onclick="openDeliver(\''+p.id+'\')">📦 Remettre au destinataire</button>';
+   if(p.sens==='depart'&&p.statut==='enregistre') h+='<button class="btn soft" onclick="avancer(\''+p.id+'\',\'transit\')">🚚 Marquer en transit</button>';
+   if(p.sens==='depart'&&(p.statut==='enregistre'||p.statut==='transit')) h+='<button class="btn soft" onclick="avancer(\''+p.id+'\',\'arrive\')">📍 Marquer arrivé</button>';
+ }
+ h+='<button class="btn secondary" onclick="openDoc(\'recu\',\''+p.id+'\')">🧾 '+(d?'Reçu de réception':'Reçu de départ')+'</button>';
+ if(p.statut==='livre') h+='<button class="btn secondary" onclick="openDoc(\'liv\',\''+p.id+'\')">🧾 Reçu de livraison</button>';
+ h+='<button class="btn secondary" onclick="openDoc(\'label\',\''+p.id+'\')">🏷️ Étiquette QR</button>';
+ h+='<button class="btn ghost" onclick="openEdit(\''+p.id+'\')">✏️ Modifier</button>';
+ h+='<button class="btn ghost" onclick="supprimer(\''+p.id+'\')" style="color:var(--danger)">🗑️ Supprimer</button>';
+ if(p.statut!=='livre'&&p.statut!=='annule') h+='<button class="btn ghost full" onclick="annulerColis(\''+p.id+'\')" style="color:var(--danger)">❌ Annuler le colis</button>';
+ h+='</div>';
+ return h;
+}
+function openParcel(id){var p=byId(id);if(!p)return;openModal(p.no,ficheHTML(p));}
+function avancer(id,st){var p=byId(id);if(!p)return;if(st==='transit'&&p.sens!=='depart')return;p.statut=st;if(!p.hist)p.hist=[];p.hist.push({s:st,at:Date.now()});save();render();openParcel(id);toast('Suivi mis à jour : '+statutLabel(p)+'.');}
+function openDeliver(id){
+ var p=byId(id);if(!p)return;
+ var html='<p class="muted">Confirmez la remise du colis <b>'+esc(p.no)+'</b> à <b>'+esc(p.des.nom)+'</b>. Un reçu de livraison numéroté sera généré automatiquement.</p>'+
+ '<div class="field"><label for="dPar">Nom de la personne qui reçoit</label><input id="dPar" value="'+esc(p.des.nom)+'"></div>'+
+ '<div class="field"><label for="dTel">Téléphone</label><input id="dTel" type="tel" value="'+esc(p.des.tel||'')+'"></div>'+
+ '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px"><input type="checkbox" id="dOk" checked style="width:18px;height:18px"> Colis remis en bon état</label>'+
+ '<div class="actions"><button class="btn full" onclick="confirmerLivraison(\''+id+'\')">✅ Confirmer la remise et générer le reçu</button><button class="btn ghost full" onclick="openParcel(\''+id+'\')">Retour</button></div>';
+ openModal('Remise au destinataire',html);
+}
+function confirmerLivraison(id){
+ var p=byId(id);if(!p)return;
+ var par=(($('dPar')||{}).value||'').trim()||p.des.nom;var tel=(($('dTel')||{}).value||'').trim();
+ p.statut='livre';if(!p.hist)p.hist=[];var now=Date.now();p.hist.push({s:'livre',at:now});
+ p.liv={no:nextNo('liv'),at:now,par:par,tel:tel,ok:$('dOk').checked};
+ save();render();closeModal();openDoc('liv',id);toast('Reçu de livraison '+p.liv.no+' généré.');
+}
+function annulerColis(id){var p=byId(id);if(!p)return;if(!confirm('Annuler le colis '+p.no+' ?\nIl restera dans le registre avec le statut « Annulé ».'))return;p.statut='annule';if(!p.hist)p.hist=[];p.hist.push({s:'annule',at:Date.now()});save();render();openParcel(id);toast('Colis annulé.');}
+function supprimer(id){var p=byId(id);if(!p)return;if(!confirm('Supprimer définitivement le colis '+p.no+' ?\nCette action est irréversible.'))return;S.parcels=S.parcels.filter(function(x){return x.id!==id;});save();closeModal();render();toast('Colis supprimé.');}
+function openEdit(id){var p=byId(id);if(!p)return;ui.editing=id;ui.draft=null;ui.newSens=p.sens;ui.tab='nouveau';closeModal();render();window.scrollTo(0,0);}
+
+/* ---------- formulaire nouveau / modifier ---------- */
+function fld(id,label,val,ph,req,type,extra){
+ return '<div class="field"><label for="'+id+'">'+label+(req?' <span class="req">*</span>':'')+'</label><input id="'+id+'" type="'+(type||'text')+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'')+'" autocomplete="off"'+(extra||'')+'></div>';
+}
+function selCat(val){
+ var list=cats(); if(val&&list.indexOf(val)<0)list=list.concat([val]);
+ return '<div class="field"><label for="fCat">Catégorie</label><select id="fCat">'+list.map(function(c){return '<option'+(c===val?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select></div>';
+}
+function selPaye(val){var o=[['paye','Payé'],['apayer','À payer à la livraison']];return '<div class="field"><label for="fPaye">Paiement</label><select id="fPaye">'+o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===val?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></div>';}
+function captureDraft(){if(ui.editing)return;var g=function(id){var e=$(id);return e?e.value:'';};ui.draft={sens:ui.newSens,exp:{nom:g('fExpNom'),tel:g('fExpTel'),adr:g('fExpAdr')},des:{nom:g('fDesNom'),tel:g('fDesTel'),adr:g('fDesAdr')},contenu:g('fContenu'),cat:g('fCat'),poids:g('fPoids'),frais:g('fFrais'),paye:g('fPaye'),notes:g('fNotes')};}
+function setSens(s){if(ui.editing||ui.newSens===s)return;captureDraft();ui.newSens=s;if(ui.draft)ui.draft.sens=s;render();window.scrollTo(0,0);}
+function annulerEdition(){ui.editing=null;ui.tab='colis';render();}
+function renderNew(){
+ var p=ui.editing?byId(ui.editing):null;
+  var sens=p?p.sens:ui.newSens;
+ var d=p?null:(ui.draft||{exp:{},des:{},contenu:'',cat:cats()[0],poids:'',frais:'',paye:'paye',notes:''});
+ var exp=p?p.exp:(d.exp||{}); var des=p?p.des:(d.des||{});
+ var contenu=p?p.contenu:(d.contenu||''); var cat=p?p.cat:(d.cat||cats()[0]); var poids=p?(p.poids==null?'':p.poids):(d.poids||''); var frais=p?(p.frais||p.frais===0?String(p.frais):''):(d.frais||''); var paye=p?p.paye:(d.paye||'paye'); var notes=p?p.notes:(d.notes||'');
+ var h='';
+ if(p){h+='<div class="alert" style="margin-top:2px"><div><b>Modification du colis '+esc(p.no)+'</b><span>Le numéro, le QR code et l\'empreinte restent inchangés.</span></div><span class="pill">✏️</span></div>';}
+ else{h+='<div class="section-title" style="margin-top:2px"><h3>Nouveau colis</h3></div><div class="pick"><button class="'+(sens==='depart'?'on':'')+'" onclick="setSens(\'depart\')"><span class="pi">📤</span><b>Départ</b><span>Colis déposé pour expédition</span></button><button class="rec '+(sens==='reception'?'on':'')+'" onclick="setSens(\'reception\')"><span class="pi">📥</span><b>Réception</b><span>Colis reçu au poste</span></button></div>';}
+ h+='<div class="fsec"><h3>'+(sens==='depart'?'👤 Expéditeur <span class="pill">qui dépose</span>':'👤 Expéditeur <span class="pill">origine</span>')+'</h3>'+fld('fExpNom','Nom de l\'expéditeur',exp.nom,'Ex. Mamadou Diallo',true)+'<div class="grid2" style="margin-top:10px">'+fld('fExpTel','Téléphone',exp.tel,'620 00 00 00',false,'tel',' inputmode="tel"')+fld('fExpAdr','Ville / adresse',exp.adr, sens==='depart'?'Kaloum, Conakry':'Ex. Siguiri',false)+'</div></div>';
+ h+='<div class="fsec"><h3>🎯 Destinataire</h3>'+fld('fDesNom','Nom du destinataire',des.nom,'Ex. Aïcha Camara',true)+'<div class="grid2" style="margin-top:10px">'+fld('fDesTel','Téléphone',des.tel,'620 00 00 00',false,'tel',' inputmode="tel"')+fld('fDesAdr','Ville / adresse',des.adr,'Ex. Matam, Conakry',false)+'</div></div>';
+ h+='<div class="fsec"><h3>📦 Colis</h3>'+fld('fContenu','Contenu du colis',contenu,'Ex. Téléphone Samsung, 1 carton de tissus…',true)+'<div class="grid2" style="margin-top:10px">'+selCat(cat)+fld('fPoids','Poids (kg)',poids,'Ex. 2,5',false,'text',' inputmode="decimal"')+'</div><div class="grid2" style="margin-top:10px">'+fld('fFrais','Frais de port ('+(S.org.cur||'GNF')+')',frais,'Ex. 25 000',false,'text',' inputmode="decimal"')+selPaye(paye)+'</div><div class="field"><label for="fNotes">Notes (facultatif)</label><textarea id="fNotes" placeholder="Ex. Colis fragile, à appeler avant livraison…">'+esc(notes)+'</textarea></div></div>';
+ h+='<button class="btn block" style="margin-top:14px;min-height:52px;font-size:15px" onclick="enregistrerColis()">'+(p?'💾 Enregistrer les modifications':'💾 Enregistrer et générer le reçu')+'</button>';
+ h+='<p class="hint" style="text-align:center;margin-top:8px">'+(p?'':'Le numéro de reçu et le code QR sont attribués automatiquement.')+'</p>';
+ if(p)h+='<button class="btn ghost block" style="margin-top:8px" onclick="annulerEdition()">Retour à la fiche</button>';
+ return h;
+}
+function readForm(){
+ var g=function(id){var e=$(id);return e?String(e.value).trim():'';};
+ return {sens:ui.newSens,exp:{nom:g('fExpNom'),tel:g('fExpTel'),adr:g('fExpAdr')},des:{nom:g('fDesNom'),tel:g('fDesTel'),adr:g('fDesAdr')},contenu:g('fContenu'),cat:g('fCat'),poids:g('fPoids'),frais:g('fFrais'),paye:g('fPaye'),notes:g('fNotes')};
+}
+function enregistrerColis(){
+ var v=readForm();
+ if(!v.exp.nom){toast('Indiquez le nom de l\'expéditeur.');if($('fExpNom'))$('fExpNom').focus();return;}
+ if(!v.des.nom){toast('Indiquez le nom du destinataire.');if($('fDesNom'))$('fDesNom').focus();return;}
+ if(!v.contenu){toast('Décrivez le contenu du colis.');if($('fContenu'))$('fContenu').focus();return;}
+ var frais=num(v.frais);if(frais<0)frais=0;
+ var poids=v.poids===''?null:num(v.poids);
+ if(ui.editing){
+   var p=byId(ui.editing);if(!p){ui.editing=null;render();return;}
+   p.exp=v.exp;p.des=v.des;p.contenu=v.contenu;p.cat=v.cat;p.poids=poids;p.frais=frais;p.paye=v.paye;p.notes=v.notes;p.updatedAt=Date.now();
+   ui.editing=null;save();ui.tab='colis';render();openParcel(p.id);toast('Colis modifié.');
+   return;
+ }
+ var now=Date.now(),kind=v.sens==='depart'?'dep':'rec';
+ var p={id:'p'+now.toString(36)+Math.floor(Math.random()*46656).toString(36),sens:v.sens,no:nextNo(kind),date:now,createdAt:now,exp:v.exp,des:v.des,contenu:v.contenu,cat:v.cat,poids:poids,frais:frais,paye:v.paye,notes:v.notes,statut:v.sens==='depart'?'enregistre':'arrive',hist:[{s:v.sens==='depart'?'enregistre':'arrive',at:now}],liv:null};
+ p.hash=h32([p.no,p.date,p.exp.nom,p.des.nom,p.contenu,p.frais].join('|'));
+ p.code='MP-'+p.hash.slice(0,4)+'-'+p.hash.slice(4);
+ S.parcels.push(p);save();ui.draft=null;ui.tab='colis';ui.filter='tous';ui.q='';render();openDoc('recu',p.id);toast('Colis '+p.no+' enregistré — reçu généré.');
+}
+
+/* ---------- rapports ---------- */
+function setPeriod(p){ui.period=p;render();}
+function periodStart(){var now=Date.now();if(ui.period==='1')return startOfDay(now);if(ui.period==='7')return startOfDay(now)-6*864e5;if(ui.period==='30')return startOfDay(now)-29*864e5;return 0;}
+function renderReports(){
+ var now=Date.now(),from=periodStart();
+ var list=S.parcels.filter(function(p){return p.date>=from&&p.statut!=='annule';});
+ var dep=list.filter(function(p){return p.sens==='depart';}),rec=list.filter(function(p){return p.sens==='reception';});
+ var livres=list.filter(function(p){return p.statut==='livre';}).length;
+ var encaisse=0,apayer=0;
+ list.forEach(function(p){if(p.paye==='apayer')apayer+=Number(p.frais)||0;else encaisse+=Number(p.frais)||0;});
+ var per=[['1','Aujourd\'hui'],['7','7 jours'],['30','30 jours'],['all','Tout']];
+ var h='<div class="section-title" style="margin-top:2px"><h3>Rapports</h3><span class="muted">'+esc(S.org.name||'')+'</span></div>';
+ h+='<div class="scrollx">'+per.map(function(x){return '<button class="chip '+(ui.period===x[0]?'active':'')+'" onclick="setPeriod(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>';
+ h+='<div class="cards" style="margin-top:6px"><div class="stat primary"><span class="st">Colis</span><strong>'+list.length+'</strong><small>'+dep.length+' départ'+(dep.length>1?'s':'')+' · '+rec.length+' réception'+(rec.length>1?'s':'')+'</small></div><div class="stat good"><span class="st">Livrés / remis</span><strong>'+livres+'</strong><small>'+(list.length-livres)+' encore en cours</small></div><div class="stat warn"><span class="st">Frais encaissés</span><strong>'+gnf(encaisse)+'</strong><small>paiements reçus</small></div><div class="stat"><span class="st">Reste à encaisser</span><strong>'+gnf(apayer)+'</strong><small>payable à la livraison</small></div></div>';
+ // graphique 7 jours
+ var days=[],max=1;
+ for(var i=6;i>=0;i--){var d0=startOfDay(now)-i*864e5,d1=d0+864e5;var dd=S.parcels.filter(function(p){return p.statut!=='annule'&&p.date>=d0&&p.date<d1;});var o={t:d0,d:dd.filter(function(p){return p.sens==='depart';}).length,r:dd.filter(function(p){return p.sens==='reception';}).length};if(o.d>max)max=o.d;if(o.r>max)max=o.r;days.push(o);}
+ var dn=['dim','lun','mar','mer','jeu','ven','sam'];
+ h+='<div class="card" style="margin-top:12px"><h3 style="font-size:15px">Activité des 7 derniers jours</h3><div class="bars">'+days.map(function(o){var dt=new Date(o.t);return '<div class="bcol"><div class="bval">'+(o.d+o.r||'')+'</div><div class="bstack"><div class="bar" style="height:'+Math.round(o.d*100/max)+'%" title="'+o.d+' départ(s)"></div><div class="bar acc" style="height:'+Math.round(o.r*100/max)+'%" title="'+o.r+' réception(s)"></div></div><div class="blab">'+dn[dt.getDay()]+' '+dt.getDate()+'</div></div>';}).join('')+'</div><div class="legend"><span><i></i>Départs</span><span><i class="acc"></i>Réceptions</span></div></div>';
+ // destinations
+ var cnt={};list.forEach(function(p){var k=(p.des.adr||p.des.nom||'—').trim()||'—';cnt[k]=(cnt[k]||0)+1;});
+ var top=Object.keys(cnt).map(function(k){return [k,cnt[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
+ var mx=top.length?top[0][1]:1;
+ h+='<div class="card" style="margin-top:12px"><h3 style="font-size:15px">Principales destinations</h3>'+(top.length?top.map(function(t){return '<div class="toprow"><span class="tn">'+esc(t[0])+'</span><span class="tbar"><i style="width:'+Math.round(t[1]*100/mx)+'%"></i></span><span class="tv">'+t[1]+'</span></div>';}).join(''):'<p class="muted" style="margin-top:8px">Aucun colis sur cette période.</p>')+'</div>';
+ h+='<div class="actions" style="margin-top:12px"><button class="btn secondary full" onclick="exporterCSV()">📤 Exporter tout le registre (CSV)</button></div>';
+ return h;
+}
+function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""').replace(/\r?\n/g,' ')+'";';}
+function exporterCSV(){
+ var rows=[['N° reçu','Sens','Date','Heure','Expéditeur','Tél. expéditeur','Adresse expéditeur','Destinataire','Tél. destinataire','Adresse destinataire','Contenu','Catégorie','Poids (kg)','Frais','Devise','Paiement','Statut','Reçu livraison','Date livraison','Reçu par','Code','Empreinte']];
+ S.parcels.slice().sort(function(a,b){return a.date-b.date;}).forEach(function(p){rows.push([p.no,p.sens==='depart'?'Départ':'Réception',dateFR(p.date),heureFR(p.date),p.exp.nom,p.exp.tel,p.exp.adr,p.des.nom,p.des.tel,p.des.adr,p.contenu,p.cat,p.poids==null?'':p.poids,p.frais,S.org.cur,p.paye==='apayer'?'À payer':'Payé',statutLabel(p),p.liv?p.liv.no:'',p.liv?dateFR(p.liv.at)+' '+heureFR(p.liv.at):'',p.liv?p.liv.par:'',p.code,p.hash]);});
+ var csv='\ufeff'+rows.map(function(r){return r.map(csvCell).join(';');}).join('\r\n');
+ saveFile('Ma_Poste_Registre_'+new Date().toISOString().slice(0,10)+'.csv','text/csv',csv);
+ toast('Registre exporté : '+S.parcels.length+' colis.');
+}
+
+/* ---------- réglages ---------- */
+function setOrg(k,v){S.org[k]=v;save();refreshBrand();}
+function setColor(c){if(!/^#[0-9a-fA-F]{6}$/.test(c))return;S.org.color=c;save();applyTheme();render();}
+function setTheme(t){S.org.theme=t;save();applyTheme();render();}
+function logoDefaut(){S.org.logo='';save();render();toast('Logo enveloppe par défaut rétabli.');}
+function chargerLogo(input){
+ var f=input.files&&input.files[0];if(!f)return;
+ if(!/^image\//.test(f.type)){toast('Choisissez une image (PNG ou JPG).');input.value='';return;}
+ var r=new FileReader();
+ r.onload=function(){var img=new Image();img.onload=function(){try{var max=256,w=img.width,h=img.height;if(w>=h){h=Math.round(h*max/w);w=max;}else{w=Math.round(w*max/h);h=max;}var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);S.org.logo=c.toDataURL('image/jpeg',0.86);save();render();toast('Logo mis à jour.');}catch(e){toast('Image illisible.');}input.value='';};img.onerror=function(){toast('Image illisible.');input.value='';};img.src=r.result;};
+ r.readAsDataURL(f);
+}
+function renderSettings(){
+ var o=S.org;
+ var h='<div class="section-title" style="margin-top:2px"><h3>Réglages</h3><span class="muted">Personnalisez votre poste</span></div>';
+ h+='<div class="fsec"><h3>🏣 Identité du poste</h3>'+fld('sName','Nom du poste',o.name,'Ma Poste',false,'text',' oninput="setOrg(\'name\',this.value)"')+fld('sSub','Activité / sous-titre',o.sub,'Agence de colis et de courrier',false,'text',' oninput="setOrg(\'sub\',this.value)"')+fld('sOwner','Responsable',o.owner,'Ex. Ibrahima Bah',false,'text',' oninput="setOrg(\'owner\',this.value)"')+'<div class="grid2" style="margin-top:10px">'+fld('sPhone','Téléphone',o.phone,'620 00 00 00',false,'tel',' oninput="setOrg(\'phone\',this.value)"')+fld('sAddress','Adresse',o.address,'Kaloum, Conakry',false,'text',' oninput="setOrg(\'address\',this.value)"')+'</div>'+fld('sSlogan','Slogan',o.slogan,'Votre colis, en toute confiance.',false,'text',' oninput="setOrg(\'slogan\',this.value)"')+'<div class="field"><label for="sNote">Message au bas des reçus</label><textarea id="sNote" oninput="setOrg(\'note\',this.value)">'+esc(o.note)+'</textarea></div></div>';
+ h+='<div class="fsec"><h3>🖼️ Logo</h3><div class="setlogo"><div class="logoprev" id="logoPrev">'+logoHTML()+'</div><div style="flex:1"><button class="btn secondary small" onclick="$(\'fileLogo\').click()">Choisir une image</button> <button class="btn ghost small" onclick="logoDefaut()">Enveloppe par défaut</button><p class="hint">PNG ou JPG. Le logo apparaît dans l\'application, sur les reçus et sur les étiquettes.</p></div></div></div>';
+ h+='<div class="fsec"><h3>🎨 Apparence</h3><p class="hint" style="margin-top:2px">Couleur principale</p><div class="swatches">'+COLORS.map(function(c){return '<button class="sw '+(String(o.color).toLowerCase()===c?'on':'')+'" style="background:'+c+'" onclick="setColor(\''+c+'\')" aria-label="Couleur '+c+'"></button>';}).join('')+'<input class="colorin" type="color" value="'+esc(o.color)+'" oninput="setColor(this.value)" aria-label="Couleur personnalisée"></div>';
+ h+='<p class="hint" style="margin-top:12px">Thème</p><div class="pick"><button class="'+(o.theme!=='dark'?'on':'')+'" onclick="setTheme(\'light\')"><span class="pi">☀️</span><b>Clair</b><span>Fond lumineux</span></button><button class="'+(o.theme==='dark'?'on':'')+'" onclick="setTheme(\'dark\')"><span class="pi">🌙</span><b>Sombre</b><span>Repose les yeux</span></button></div></div>';
+ h+='<div class="fsec"><h3>🔢 Numérotation & devise</h3><div class="grid2" style="margin-top:2px">'+fld('sPdep','Préfixe départ',o.pDep,'DEP',false,'text',' oninput="setOrg(\'pDep\',this.value)"')+fld('sPrec','Préfixe réception',o.pRec,'REC',false,'text',' oninput="setOrg(\'pRec\',this.value)"')+'</div><div class="grid2" style="margin-top:10px">'+fld('sPliv','Préfixe livraison',o.pLiv,'LIV',false,'text',' oninput="setOrg(\'pLiv\',this.value)"')+fld('sCur','Devise',o.cur,'GNF',false,'text',' oninput="setOrg(\'cur\',this.value)"')+'</div><p class="hint">Exemple de numéro : '+esc((o.pDep||'DEP').toUpperCase())+'-'+new Date().getFullYear()+'-0001. Les compteurs continuent automatiquement.</p></div>';
+ h+='<div class="fsec"><h3>🏷️ Catégories de colis</h3><div class="field"><label for="sCats">Liste séparée par des virgules</label><textarea id="sCats" oninput="setOrg(\'cats\',this.value)">'+esc(o.cats)+'</textarea></div></div>';
+ h+='<div class="fsec"><h3>💾 Données</h3><p class="hint" style="margin-top:2px">Tout reste sur ce téléphone, sans Internet. Sauvegardez régulièrement pour ne rien perdre.</p><div class="actions"><button class="btn secondary" onclick="sauvegarderJSON()">💾 Sauvegarder</button><button class="btn secondary" onclick="$(\'fileImport\').click()">📥 Restaurer</button><button class="btn secondary full" onclick="exporterCSV()">📤 Exporter le registre (CSV)</button><button class="btn ghost full" onclick="reinit()" style="color:var(--danger)">🗑️ Réinitialiser l\'application</button></div></div>';
+ h+='<p class="hint" style="text-align:center;margin-top:16px">Ma Poste 1.0 · application hors ligne</p>';
+ return h;
+}
+function sauvegarderJSON(){try{var data=JSON.stringify(S);saveFile('Ma_Poste_Sauvegarde_'+new Date().toISOString().slice(0,10)+'.json','application/json',data);toast('Sauvegarde créée : '+S.parcels.length+' colis.');}catch(e){toast('Sauvegarde impossible.');}}
+function importerJSON(input){
+ var f=input.files&&input.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.parcels)||!d.org)throw new Error('format');if(!confirm('Restaurer la sauvegarde ?\n'+d.parcels.length+' colis seront chargés et remplaceront le registre actuel.')){input.value='';return;}S=d;save();load();ui.tab='home';ui.filter='tous';ui.q='';render();toast('Sauvegarde restaurée : '+S.parcels.length+' colis.');}catch(e){toast('Fichier de sauvegarde invalide.');}input.value='';};
+ r.readAsText(f);
+}
+function reinit(){
+ if(!confirm('Réinitialiser l\'application ?\nTous les colis, les réglages et le logo seront effacés sur ce téléphone.'))return;
+ try{localStorage.removeItem(KEY);}catch(e){}
+ S=defState();save();ui={tab:'home',q:'',filter:'tous',period:'7',editing:null,newSens:'depart',draft:null};
+ render();toast('Application réinitialisée.');
+}
+
+/* ---------- QR & documents ---------- */
+function qrSVG(text){try{var q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true});}catch(e){return '';}}
+function qrTxtRecu(p){
+ var isDep=p.sens==='depart';
+ return ['MA POSTE - '+(isDep?'RECU DE DEPART':'RECU DE RECEPTION'),'N: '+p.no,'DATE: '+dtFR(p.date),'EXP: '+(p.exp.nom||'-')+(p.exp.tel?' / '+p.exp.tel:''),'DEST: '+(p.des.nom||'-')+(p.des.tel?' / '+p.des.tel:''),'CONTENU: '+(p.contenu||'-'),'POIDS: '+(p.poids==null?'-':p.poids+' KG'),'FRAIS: '+gnf(p.frais),'CODE: '+p.code,'EMPREINTE: '+p.hash].join('\n');
+}
+function qrTxtLiv(p){
+ return ['MA POSTE - RECU DE LIVRAISON','N: '+(p.liv?p.liv.no:'-'),'COLIS: '+p.no,'DATE: '+(p.liv?dtFR(p.liv.at):'-'),'RECU PAR: '+(p.liv?p.liv.par:'-'),'DESTINATAIRE: '+(p.des.nom||'-'),'CODE: '+p.code,'EMPREINTE: '+p.hash].join('\n');
+}
+function shTop(){var o=S.org;var a=[];if(o.phone)a.push('Tél. '+o.phone);if(o.address)a.push(o.address);var l=a.join(' · ');return '<div class="sh-top"><div class="sh-logo">'+logoHTML()+'</div><div class="sh-org"><strong>'+esc(o.name||'Ma Poste')+'</strong>'+(o.sub?'<span>'+esc(o.sub)+'</span>':'')+(l?'<span>'+esc(l)+'</span>':'')+'</div></div>';}
+function shParties(p){
+ return '<div class="sh-grid"><div class="sh-box"><h4>Expéditeur</h4><b>'+esc(p.exp.nom||'—')+'</b>'+(p.exp.tel?'<span>'+esc(p.exp.tel)+'</span>':'')+(p.exp.adr?'<span>'+esc(p.exp.adr)+'</span>':'')+'</div><div class="sh-box"><h4>Destinataire</h4><b>'+esc(p.des.nom||'—')+'</b>'+(p.des.tel?'<span>'+esc(p.des.tel)+'</span>':'')+(p.des.adr?'<span>'+esc(p.des.adr)+'</span>':'')+'</div></div>';
+}
+function shF(label,val,wide){return '<div class="sh-f'+(wide?' wide':'')+'"><em>'+label+'</em><b>'+val+'</b></div>';}
+function shFoot(){var o=S.org;return '<div class="sh-foot"><span>'+esc(o.note||'')+'</span><span>Édité le '+dtFR(Date.now())+'</span></div>';}
+function sheetRecu(p){
+ var isDep=p.sens==='depart';var o=S.org;
+ var h='<div class="sheet" style="--p:'+esc(o.color||'#0a5da8')+'">'+shTop();
+ h+='<div class="sh-title"><h2>'+(isDep?'REÇU DE DÉPART':'REÇU DE RÉCEPTION')+'</h2><span class="sh-no">'+esc(p.no)+'</span></div>';
+ h+='<div class="sh-sub">'+(isDep?'Dépôt d\'un colis à expédier — reçu remis à l\'expéditeur.':'Colis reçu et enregistré au poste — reçu remis au déposant.')+'</div>';
+ h+='<div class="sh-body"><div class="sh-qr">'+qrSVG(qrTxtRecu(p))+'</div><div class="sh-fields">'+shF(isDep?'Date de dépôt':'Date de réception',dtFR(p.date))+shF('Sens',isDep?'Départ (expédition)':'Réception')+shF('Catégorie',esc(p.cat||'—'))+shF('Poids',kg(p.poids))+shF('Contenu',esc(p.contenu||'—'),true)+shF('Frais de port',gnf(p.frais))+shF('Paiement',p.paye==='apayer'?'À payer à la livraison':'Payé')+'</div></div>';
+ h+=shParties(p);
+ h+='<div class="sh-sign"><div>'+(isDep?'Signature de l\'expéditeur':'Signature du déposant')+'</div><div>Cachet et signature de l\'agence</div></div>';
+ h+='<div class="sh-note">Code de vérification : <b>'+esc(p.code)+'</b> · Empreinte : '+esc(p.hash)+'</div>';
+ h+=shFoot();
+ h+='</div>';
+ return h;
+}
+function sheetLiv(p){
+ var o=S.org,L=p.liv||{};
+ var h='<div class="sheet" style="--p:'+esc(o.color||'#0a5da8')+'">'+shTop();
+ h+='<div class="sh-title"><h2>REÇU DE LIVRAISON</h2><span class="sh-no">'+esc(L.no||'')+'</span></div>';
+ h+='<div class="sh-sub">Remise du colis au destinataire — preuve de réception.</div>';
+ h+='<div class="sh-body"><div class="sh-qr">'+qrSVG(qrTxtLiv(p))+'</div><div class="sh-fields">'+shF('Date de remise',dtFR(L.at||Date.now()))+shF('Colis n°',esc(p.no))+shF('Enregistré le',dateFR(p.date))+shF('Catégorie',esc(p.cat||'—'))+'</div></div>';
+ h+=shParties(p);
+ h+='<div class="sh-fields" style="margin-top:12px">'+shF('Contenu',esc(p.contenu||'—'),true)+shF('Poids',kg(p.poids))+shF('État à la remise',(L.ok===false?'Réserves signalées':'Bon état'))+shF('Reçu par',esc(L.par||p.des.nom||'—'))+shF('Téléphone',esc(L.tel||p.des.tel||'—'))+'</div>';
+ h+='<div class="sh-sign"><div>Signature du destinataire</div><div>Cachet et signature de l\'agence</div></div>';
+ h+='<div class="sh-note">Colis enregistré sous le n° <b>'+esc(p.no)+'</b> le '+dtFR(p.date)+'.</div>';
+ h+=shFoot();
+ h+='</div>';
+ return h;
+}
+function labelHTML(p){
+ var d=isRec(p);var o=S.org;
+ var h='<div class="label" style="--p:'+esc(o.color||'#0a5da8')+'">';
+ h+='<div class="lb-top"><div class="sh-logo">'+logoHTML()+'</div><div><b>'+esc(o.name||'Ma Poste')+'</b><span>'+esc(o.phone?'Tél. '+o.phone:(o.sub||''))+'</span></div></div>';
+ h+='<span class="lb-kind'+(d?' rec':'')+'">'+(d?'RÉCEPTION':'DÉPART')+'</span><div class="lb-no">'+esc(p.no)+'</div>';
+ h+='<div class="lb-qr">'+qrSVG(qrTxtRecu(p))+'</div>';
+ h+='<div class="lb-route"><div><em>DE</em> <b>'+esc(p.exp.nom||'—')+'</b>'+(p.exp.adr?' · '+esc(p.exp.adr):'')+'</div><div><em>À</em> <b>'+esc(p.des.nom||'—')+'</b>'+(p.des.adr?' · '+esc(p.des.adr):'')+'</div><div><em>CONTENU</em> '+esc(p.contenu||'—')+'</div></div>';
+ h+='<div class="lb-foot"><span>Poids : '+kg(p.poids)+'</span><span>Frais : '+gnf(p.frais)+(p.paye==='apayer'?' (à payer)':' (payé)')+'</span></div>';
+ h+='</div>';
+ return h;
+}
+var curDoc=null;
+function docHtml(kind,id){var p=byId(id);if(!p)return '';if(kind==='recu')return sheetRecu(p);if(kind==='liv')return sheetLiv(p);return labelHTML(p);}
+function openDoc(kind,id){
+ var p=byId(id);if(!p)return;
+ curDoc={kind:kind,id:id};
+ $('docPreview').innerHTML=docHtml(kind,id);
+ var titles={recu:(isRec(p)?'Reçu de réception ':'Reçu de départ ')+p.no,liv:'Reçu de livraison '+(p.liv?p.liv.no:''),label:'Étiquette colis '+p.no};
+ $('docTitle').textContent=titles[kind]||'Document';
+ $('docActions').innerHTML='<button class="btn" onclick="imprimerDoc()">🖨️ Imprimer</button><button class="btn secondary" onclick="shareDoc()">📤 Partager</button>';
+ $('docModal').classList.add('open');
+ $('docModal').querySelector('.modal-box').scrollTop=0;
+}
+function closeDoc(){$('docModal').classList.remove('open');curDoc=null;}
+function docTexte(kind,p){
+ if(kind==='liv'){var L=p.liv||{};return '📦 '+(S.org.name||'Ma Poste')+' — REÇU DE LIVRAISON '+L.no+'\nColis n° '+p.no+'\nDate : '+dtFR(L.at)+'\nExpéditeur : '+p.exp.nom+'\nDestinataire : '+p.des.nom+'\nContenu : '+p.contenu+'\nReçu par : '+(L.par||p.des.nom)+'\nCode : '+p.code;}
+ return (p.sens==='depart'?'📦 ':'📥 ')+(S.org.name||'Ma Poste')+' — '+(p.sens==='depart'?'REÇU DE DÉPART':'REÇU DE RÉCEPTION')+' '+p.no+'\nDate : '+dtFR(p.date)+'\nExpéditeur : '+p.exp.nom+(p.exp.tel?' ('+p.exp.tel+')':'')+'\nDestinataire : '+p.des.nom+(p.des.tel?' ('+p.des.tel+')':'')+'\nContenu : '+p.contenu+(p.poids!=null?' — '+kg(p.poids):'')+'\nFrais : '+gnf(p.frais)+' — '+(p.paye==='apayer'?'à payer à la livraison':'payé')+'\nCode : '+p.code;
+}
+function shareDoc(){
+ if(!curDoc)return;var p=byId(curDoc.id);if(!p)return;
+ var t=docTexte(curDoc.kind==='label'?'recu':curDoc.kind,p);
+ if(curDoc.kind==='label')t=t.replace('— REÇU DE DÉPART','— ÉTIQUETTE COLIS').replace('— REÇU DE RÉCEPTION','— ÉTIQUETTE COLIS');
+ partager(t);
+}
+function imprimerDoc(){
+ if(!curDoc)return;
+ $('printArea').innerHTML=docHtml(curDoc.kind,curDoc.id);
+ try{if(window.Android&&Android.imprimer){Android.imprimer();}else{setTimeout(function(){window.print();},60);}}catch(e){toast('Impression indisponible.');}
+}
+function partager(txt){
+ if(window.Android&&Android.partager){try{Android.partager(txt);return;}catch(e){}}
+ if(navigator.share){navigator.share({text:txt}).catch(function(){});}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Texte copié.');},function(){toast('Partage indisponible.');});}
+ else{toast('Partage indisponible sur cet appareil.');}
+}
+function saveFile(name,mime,content){
+ if(window.Android&&Android.enregistrerTexte){try{var r=Android.enregistrerTexte(name,mime,content);toast(r==='OK'?'Fichier enregistré dans Téléchargements : '+name:'Enregistrement impossible : '+r);return;}catch(e){}}
+ try{var b=new Blob([content],{type:mime});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},900);toast('Fichier téléchargé : '+name);}catch(e){toast('Téléchargement impossible.');}
+}
+
+/* ---------- démarrage ---------- */
+function init(){load();applyTheme();render();}
+document.addEventListener('DOMContentLoaded',init);
+document.addEventListener('click',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('modal')){if(t.id==='docModal')closeDoc();else closeModal();}});
+
+</script>
+</body>
+</html>
