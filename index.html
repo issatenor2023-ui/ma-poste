@@ -460,12 +460,7 @@ function importerJSON(input){
  r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.parcels)||!d.org)throw new Error('format');if(!confirm('Restaurer la sauvegarde ?\n'+d.parcels.length+' colis seront chargés et remplaceront le registre actuel.')){input.value='';return;}S=d;save();load();ui.tab='home';ui.filter='tous';ui.q='';render();toast('Sauvegarde restaurée : '+S.parcels.length+' colis.');}catch(e){toast('Fichier de sauvegarde invalide.');}input.value='';};
  r.readAsText(f);
 }
-function reinit(){
- if(!confirm('Réinitialiser l\'application ?\nTous les colis, les réglages et le logo seront effacés sur ce téléphone.'))return;
- try{localStorage.removeItem(KEY);}catch(e){}
- S=defState();save();ui={tab:'home',q:'',filter:'tous',period:'7',editing:null,newSens:'depart',draft:null};
- render();toast('Application réinitialisée.');
-}
+function reinit(){var pilot=!!(NET.token&&NET.agencyCode==='MP01');if(!confirm('Réinitialiser l\'application ?\nTous les colis, les réglages et le logo seront effacés sur ce téléphone.'))return;if(pilot){if(!confirm('Agence pilote : cette action supprimera aussi DÉFINITIVEMENT tous les colis du registre partagé pour TOUTES les agences.\nContinuer ?'))return;rpc('mp_purge_parcels',{p_token:NET.token}).then(function(j){if(j&&j.ok===true){localReset();toast('Registre partagé vidé définitivement.');}else{toast((j&&j.error)||'Suppression du registre partagé impossible.');}}).catch(function(){toast('Réseau requis : le registre partagé n\'a pas été supprimé.');});}else{localReset();if(NET.token)toast('Données de ce téléphone effacées. Le registre partagé n’a pas été modifié.');}}function localReset(){try{localStorage.removeItem(KEY);}catch(e){}S=defState();save();ui={tab:'home',q:'',filter:'tous',period:'7',editing:null,newSens:'depart',draft:null};render();toast('Application réinitialisée.');}
 
 /* ---------- QR & documents ---------- */
 function qrSVG(text){try{var q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true});}catch(e){return '';}}
