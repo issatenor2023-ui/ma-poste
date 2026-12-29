@@ -333,7 +333,7 @@ function confirmerLivraison(id){
  save();render();closeModal();openDoc('liv',id);toast('Reçu de livraison '+p.liv.no+' généré.');
 }
 function annulerColis(id){var p=byId(id);if(!p)return;if(!confirm('Annuler le colis '+p.no+' ?\nIl restera dans le registre avec le statut « Annulé ».'))return;p.statut='annule';if(!p.hist)p.hist=[];p.hist.push({s:'annule',at:Date.now()});p.updatedAt=Date.now();p._dirty=true;save();render();openParcel(id);toast('Colis annulé.');}
-function supprimer(id){var p=byId(id);if(!p)return;if(!confirm('Supprimer définitivement le colis '+p.no+' ?\nCette action est irréversible.'))return;S.parcels=S.parcels.filter(function(x){return x.id!==id;});save();closeModal();render();toast('Colis supprimé.');}
+function supprimer(id){var p=byId(id);if(!p)return;if(!confirm('Supprimer définitivement le colis '+p.no+' ?\nCette action est irréversible.'))return;function local(){S.parcels=S.parcels.filter(function(x){return x.id!==id;});save();closeModal();render();toast('Colis supprimé définitivement.');}if(NET.token&&NET.agencyCode==='MP01'){rpc('mp_delete_parcel',{p_token:NET.token,p_id:id}).then(function(j){if(j&&j.ok===true){local();}else{toast((j&&j.error)||'Suppression impossible.');}}).catch(function(){toast('Réseau requis pour supprimer définitivement ce colis.');});}else if(NET.token){toast('Suppression définitive réservée à l’agence pilote MP01.');}else{local();}}
 function openEdit(id){var p=byId(id);if(!p)return;ui.editing=id;ui.draft=null;ui.newSens=p.sens;ui.tab='nouveau';closeModal();render();window.scrollTo(0,0);}
 
 /* ---------- formulaire nouveau / modifier ---------- */
@@ -586,6 +586,7 @@ function syncNet(silent){
  rpc('mp_sync',{p_token:NET.token,p_rev:NET.cursor||0,p_parcels:dirty}).then(function(j){
   netBusy=false;
   if(!j||j.ok!==true){if(j&&j.error==='SESSION_EXPIREE'){NET.token='';netSave();render();toast('Session expirée. Reconnectez-vous.');}else if(!silent)toast('Synchronisation refusée.');return;}
+  (j.deleted||[]).forEach(function(did){S.parcels=S.parcels.filter(function(q){return q.id!==did;});});
   (j.parcels||[]).forEach(function(row){var rp=row.payload;if(!rp||!rp.id)return;delete rp._dirty;rp._remote=true;rp._agency=row.agency_name||row.agency_code;rp._rev=row.rev;var idx=-1;for(var i=0;i<S.parcels.length;i++){if(S.parcels[i].id===rp.id){idx=i;break;}}if(idx<0){S.parcels.push(rp);}else{var lp=S.parcels[idx];if(lp._dirty&&(lp.updatedAt||0)>(rp.updatedAt||0)){}else{S.parcels[idx]=rp;}}});
   NET.cursor=j.cursor||NET.cursor;NET.lastSync=Date.now();netSave();save();
   if(ui.tab==='reseau')render();
